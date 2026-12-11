@@ -2,6 +2,8 @@
 
 Landing page **conceitual** de uma clínica odontológica: saúde bucal, estética dental e atendimento humanizado. O objetivo é levar o visitante a **agendar uma avaliação pelo WhatsApp**.
 
+**Ver o site:** [aurevia-odontologia.vercel.app](https://aurevia-odontologia.vercel.app)
+
 > Projeto de portfólio. A clínica não existe: nomes, retratos, telefone e endereço são fictícios, e as fotografias são ilustrativas. O modo demonstração vem ligado: o formulário mostra a mensagem, mas não abre o WhatsApp.
 
 ![Hero no desktop](docs/screenshots/desktop-hero.jpg)
