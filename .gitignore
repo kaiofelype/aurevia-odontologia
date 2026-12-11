@@ -1,0 +1,20 @@
+node_modules
+.next
+out
+.env*.local
+.vercel
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+
+# Fotografias originais (grandes; regenere com npm run images)
+fotos-originais/
+
+# Material de consulta local
+HTML - Referências/
+
+# Arquivos de trabalho locais (não fazem parte do código publicado)
+.claude/
+CLAUDE.md
+AGENTS.md
+docs/lista-de-fotos.pdf

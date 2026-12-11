@@ -1,0 +1,417 @@
+@import "tailwindcss";
+
+/* ───────────────────────── Design tokens ───────────────────────── */
+@theme {
+  --color-verde: #31483f; /* Verde profundo — CTA, rodapé, destaques */
+  --color-verde-escuro: #24362f; /* Hover do verde */
+  --color-salvia: #a5b5a0; /* Sálvia — detalhes, ícones, fundos (nunca texto pequeno sobre claro) */
+  --color-salvia-claro: #dfe5da; /* Sálvia diluída — fundos de cartão */
+  --color-off: #f7f5ef; /* Off-white — fundo principal */
+  --color-bege: #ddd5c8; /* Bege natural — divisórias, cartões */
+  --color-bege-claro: #ece7dd; /* Bege diluído — superfícies */
+  --color-grafite: #252d29; /* Texto */
+
+  --font-display: var(--font-cormorant), "Times New Roman", serif;
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+
+  --ease-calma: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-suave: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --animate-spin-lento: spin 80s linear infinite;
+  --animate-respira: respira 4s ease-in-out infinite;
+
+  @keyframes respira {
+    0%, 100% { opacity: 0.55; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.15); }
+  }
+}
+
+/* ───────────────────────── Base ───────────────────────── */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+    -webkit-text-size-adjust: 100%;
+    color-scheme: light;
+  }
+
+  body {
+    background: var(--color-off);
+    color: var(--color-grafite);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem; /* 17px */
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection { background: var(--color-salvia); color: var(--color-grafite); }
+
+  :focus-visible {
+    outline: 2px solid var(--color-verde);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    line-height: 1.04;
+    text-wrap: balance;
+  }
+  /* Palavra de ênfase: itálico leve */
+  h1 em, h2 em, h3 em { font-style: italic; font-weight: 400; }
+
+  p { text-wrap: pretty; }
+  input, select, textarea, button { font: inherit; }
+}
+
+/* ───────────────────────── Componentes ───────────────────────── */
+@layer components {
+  /* Selo de seção em pílula */
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2rem;
+    padding: 0 0.95rem;
+    border-radius: 9999px;
+    border: 1px solid rgb(49 72 63 / 0.18);
+    background: rgb(255 255 255 / 0.5);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: var(--color-verde);
+  }
+  .tag::before {
+    content: "";
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: 9999px;
+    background: var(--color-salvia);
+  }
+  .tag-dark { border-color: rgb(247 245 239 / 0.2); background: rgb(247 245 239 / 0.06); color: var(--color-off); }
+
+  /* Link com sublinhado que cresce */
+  .link-underline {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 0.5s var(--ease-calma), color 0.3s;
+  }
+  .link-underline:hover, .link-underline:focus-visible { background-size: 100% 1px; }
+
+  /* Botão principal: uma faixa sálvia atravessa o verde no hover */
+  .btn-wipe { position: relative; isolation: isolate; overflow: hidden; }
+  .btn-wipe::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    background: linear-gradient(100deg, transparent 0%, rgb(165 181 160 / 0.55) 30%, rgb(247 245 239 / 0.35) 50%, rgb(165 181 160 / 0.55) 70%, transparent 100%);
+    transform: translateX(-110%) skewX(-12deg);
+    transition: transform 0.9s var(--ease-calma);
+  }
+  .btn-wipe:hover::before, .btn-wipe:focus-visible::before { transform: translateX(110%) skewX(-12deg); }
+
+  /* Anel animado girando na borda do CTA principal (sempre ativo) */
+  .cta-ring {
+    position: relative;
+    display: inline-flex;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: 9999px;
+    padding: 2px;
+    background: rgb(49 72 63 / 0.18);
+  }
+  .cta-ring::before {
+    content: "";
+    position: absolute;
+    inset: -250%;
+    z-index: -1;
+    background: conic-gradient(from 0deg, transparent 0 58%, rgb(165 181 160 / 0.4) 70%, #c9d6c3 80%, #31483f 90%, transparent 97%);
+    animation: cta-spin 3.6s linear infinite;
+  }
+  .cta-ring::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    border-radius: inherit;
+    animation: cta-halo 3s ease-out infinite;
+  }
+  .cta-ring > * { position: relative; }
+  @keyframes cta-spin { to { transform: rotate(1turn); } }
+  @keyframes cta-halo {
+    0% { box-shadow: 0 0 0 0 rgb(165 181 160 / 0.5); }
+    70%, 100% { box-shadow: 0 0 0 14px rgb(165 181 160 / 0); }
+  }
+
+  /* Cabeçalho em pílula flutuante */
+  .header-pill {
+    border: 1px solid rgb(49 72 63 / 0.12);
+    background: rgb(247 245 239 / 0.55);
+    -webkit-backdrop-filter: blur(14px) saturate(130%);
+    backdrop-filter: blur(14px) saturate(130%);
+    transition: background-color 0.5s, box-shadow 0.5s, border-color 0.5s;
+  }
+  .header-pill[data-scrolled="true"] {
+    background: rgb(247 245 239 / 0.86);
+    border-color: rgb(49 72 63 / 0.1);
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.7) inset, 0 18px 40px -22px rgb(37 45 41 / 0.35);
+  }
+
+  /* Faixa em loop */
+  .marquee-track { animation: marquee 48s linear infinite; }
+  .marquee:hover .marquee-track { animation-play-state: paused; }
+  @keyframes marquee { to { transform: translate3d(-50%, 0, 0); } }
+
+  /* Contorno da moldura do hero: o traço se desenha */
+  .draw-line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 2.4s var(--ease-suave) var(--d, 0.3s) forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+
+  /* Lista de especialidades */
+  .spec-row { transition: color 0.4s; }
+  .spec-row::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -1px 0;
+    height: 1px;
+    background: var(--color-verde);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.8s var(--ease-calma);
+  }
+  .spec-row:hover::after, .spec-row[data-active="true"]::after { transform: scaleX(1); }
+  .spec-preview {
+    transform: translate3d(var(--px, 0px), var(--py, 0px), 0) rotate(var(--pr, 0deg));
+    transition: transform 0.7s var(--ease-calma), opacity 0.4s, scale 0.5s var(--ease-calma);
+  }
+
+  /* Cartão do formulário flutuando: sombra profunda e inclinação 3D seguindo o mouse */
+  .form-card {
+    --lift: -0.375rem;
+    background: linear-gradient(180deg, #fdfcf9 0%, #f9f7f2 100%);
+    border: 1px solid rgb(221 213 200 / 0.9);
+    box-shadow:
+      0 1px 0 0 rgb(255 255 255 / 0.9) inset,
+      0 2px 4px rgb(37 45 41 / 0.04),
+      0 14px 28px -10px rgb(37 45 41 / 0.12),
+      0 44px 90px -30px rgb(49 72 63 / 0.35);
+    transform: perspective(1200px) translate3d(var(--tx, 0px), calc(var(--ty, 0px) + var(--lift)), 0)
+      rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transform-style: preserve-3d;
+    transition: transform 0.9s var(--ease-calma), box-shadow 0.6s var(--ease-calma);
+  }
+  .form-card[data-tracking="true"] { transition: transform 0.2s ease-out, box-shadow 0.6s var(--ease-calma); }
+  .form-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(460px circle at var(--mx, 50%) var(--my, 0%), rgb(165 181 160 / 0.22), transparent 60%);
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  .form-card:hover::before { opacity: 1; }
+  .form-card:hover, .form-card:focus-within {
+    --lift: -0.875rem;
+    box-shadow:
+      0 1px 0 0 rgb(255 255 255 / 0.9) inset,
+      0 4px 8px rgb(37 45 41 / 0.05),
+      0 24px 44px -12px rgb(37 45 41 / 0.16),
+      0 64px 120px -34px rgb(49 72 63 / 0.45);
+  }
+
+  /* Campos em caixa com ícone */
+  .field-box {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    min-height: 3.5rem;
+    width: 100%;
+    padding: 0 1.125rem;
+    border-radius: 1.125rem;
+    border: 1px solid rgb(37 45 41 / 0.14);
+    background: rgb(255 255 255 / 0.7);
+    font-size: 1.0625rem;
+    transition: border-color 0.3s, background-color 0.3s, box-shadow 0.3s;
+  }
+  .field-box:hover { border-color: rgb(49 72 63 / 0.4); background: #fff; }
+  .field-box:focus-within, .field-box-open {
+    border-color: var(--color-verde);
+    background: #fff;
+    box-shadow: 0 0 0 4px rgb(165 181 160 / 0.35);
+  }
+  .field-box-error { border-color: #a4452c; }
+  .field-box input, .field-box textarea { align-self: stretch; flex: 1; min-width: 0; background: transparent; outline: none; color: var(--color-grafite); }
+  .field-box input::placeholder, .field-box textarea::placeholder { color: rgb(37 45 41 / 0.45); }
+
+  /* Calendário */
+  .date-pop {
+    background: rgb(253 252 249 / 0.98);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    box-shadow: 0 30px 60px -24px rgb(37 45 41 / 0.35), 0 0 0 1px rgb(221 213 200 / 0.9);
+    transform-origin: top center;
+    animation: date-pop-in 0.35s var(--ease-calma) both;
+  }
+  @keyframes date-pop-in { from { opacity: 0; transform: translateY(-8px) scale(0.97); } }
+  .date-day-selected { animation: chip-pop 0.45s var(--ease-calma); box-shadow: 0 8px 18px -8px rgb(49 72 63 / 0.7); }
+
+  /* Opções em pílula: o verde preenche a partir do centro e a opção dá um pequeno salto */
+  .chip {
+    color: rgb(37 45 41 / 0.85);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    cursor: pointer;
+    transition: color 0.35s, border-color 0.35s, transform 0.25s var(--ease-calma);
+  }
+  .chip::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--color-verde);
+    transform: scale(0.2);
+    opacity: 0;
+    transition: transform 0.5s var(--ease-calma), opacity 0.3s;
+  }
+  .chip:hover { border-color: var(--color-verde); transform: translateY(-2px); }
+  input:checked + .chip { color: var(--color-off); border-color: var(--color-verde); animation: chip-pop 0.5s var(--ease-calma); }
+  input:checked + .chip::before { transform: scale(1); opacity: 1; }
+  input:focus-visible + .chip { outline: 2px solid var(--color-verde); outline-offset: 3px; }
+  @keyframes chip-pop {
+    0% { transform: scale(0.9); }
+    55% { transform: scale(1.08); }
+    100% { transform: scale(1); }
+  }
+
+  /* FAQ: altura anima de 0 ao conteúdo */
+  .faq-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.55s var(--ease-calma); }
+  .faq-panel[data-open="true"] { grid-template-rows: 1fr; }
+  .faq-panel > div { overflow: hidden; }
+  .faq-icon { transition: transform 0.5s var(--ease-calma), background-color 0.4s, color 0.4s; }
+  [aria-expanded="true"] .faq-icon { transform: rotate(135deg); background: var(--color-verde); color: var(--color-off); }
+
+  /* Galeria arrastável */
+  .drag-track { scrollbar-width: none; cursor: grab; }
+  .drag-track::-webkit-scrollbar { display: none; }
+  .drag-track[data-dragging="true"] { cursor: grabbing; scroll-snap-type: none; }
+  .drag-track[data-dragging="true"] * { pointer-events: none; }
+}
+
+/* ───────────────────────── Revelação na rolagem ───────────────────────── */
+/* Só esconde quando há JavaScript (classe "js" no <html>), para nunca ocultar conteúdo. */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, var(--y, 24px), 0);
+  transition:
+    opacity 1s var(--ease-calma) var(--d, 0s),
+    transform 1s var(--ease-calma) var(--d, 0s);
+}
+.js [data-reveal].is-in { opacity: 1; transform: none; }
+
+.js [data-reveal-title] > span > span {
+  transform: translate3d(0, 105%, 0);
+  transition: transform 1.2s var(--ease-calma) var(--d, 0s);
+}
+.js [data-reveal-title].is-in > span > span { transform: none; }
+
+/* Foto que se revela por recorte, de baixo para cima */
+.js [data-reveal-clip] {
+  clip-path: inset(100% 0 0 0 round 2rem);
+  transition: clip-path 1.4s var(--ease-suave) var(--d, 0s);
+}
+.js [data-reveal-clip] img { scale: 1.12; transition: scale 1.8s var(--ease-calma) var(--d, 0s); }
+.js [data-reveal-clip].is-in { clip-path: inset(0 0 0 0 round 2rem); }
+.js [data-reveal-clip].is-in img { scale: 1; }
+
+/* Acima da dobra: anima direto pelo CSS, antes mesmo do JavaScript carregar */
+div[data-reveal-now] { animation: reveal-up 1s var(--ease-calma) var(--d, 0s) both; }
+[data-reveal-now] > span > span { animation: reveal-line 1.2s var(--ease-calma) var(--d, 0s) both; }
+@keyframes reveal-up { from { opacity: 0; transform: translate3d(0, var(--y, 24px), 0); } }
+@keyframes reveal-line { from { transform: translate3d(0, 105%, 0); } }
+
+.anim-in { animation: reveal-up 0.55s var(--ease-calma) var(--d, 0s) both; --y: 12px; }
+.anim-fade { animation: fade-in 0.4s ease both; }
+@keyframes fade-in { from { opacity: 0; } }
+
+/* Foto do hero: entra com recorte em arco */
+.hero-photo { animation: hero-photo 1.6s var(--ease-suave) 0.2s both; }
+.hero-photo img { animation: hero-zoom 2.4s var(--ease-calma) 0.2s both; }
+@keyframes hero-photo { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes hero-zoom { from { scale: 1.15; } }
+/* Hero com figura recortada: o disco se abre e a figura sobe devagar */
+.hero-disc { animation: hero-disc 1.6s var(--ease-calma) 0.15s both; }
+.hero-figure { animation: hero-rise 1.5s var(--ease-calma) 0.35s both; }
+@keyframes hero-disc { from { opacity: 0; scale: 0.82; } }
+@keyframes hero-rise { from { opacity: 0; transform: translate3d(0, 6%, 0); } }
+/* A figura se dissolve na base (a foto termina no quadril) */
+.hero-figure { mask-image: linear-gradient(to bottom, #000 80%, transparent 98%); }
+
+/* ───────────────────────── Abertura da marca ───────────────────────── */
+.intro-overlay { display: none; }
+.intro .intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-off);
+  pointer-events: none;
+  animation: intro-out 0.9s var(--ease-suave) 2.05s both;
+}
+.intro-a { fill: transparent; stroke: var(--color-grafite); stroke-width: 3; stroke-dasharray: 1; stroke-dashoffset: 1;
+  animation: intro-draw 1.2s var(--ease-suave) 0.1s forwards, intro-fill 0.6s ease 1.05s forwards; }
+.intro-arc { stroke-dasharray: 1; stroke-dashoffset: 1; animation: intro-draw 0.8s var(--ease-suave) 0.9s forwards; }
+.intro-word { transform: translate3d(0, 110%, 0); animation: intro-word 1s var(--ease-calma) 1.05s forwards; }
+.intro-bar { transform: scaleX(0); animation: intro-bar 1.5s var(--ease-suave) 0.35s forwards; }
+.intro-lockup { animation: intro-lockup 0.8s var(--ease-calma) 1.95s forwards; }
+@keyframes intro-draw { to { stroke-dashoffset: 0; } }
+@keyframes intro-fill { to { fill: var(--color-grafite); stroke-width: 0; } }
+@keyframes intro-word { to { transform: none; } }
+@keyframes intro-bar { to { transform: scaleX(1); } }
+@keyframes intro-lockup { to { opacity: 0; transform: translate3d(0, -24px, 0) scale(0.96); filter: blur(4px); } }
+@keyframes intro-out { to { opacity: 0; visibility: hidden; } }
+/* O hero só começa a se revelar quando a abertura termina */
+.intro div[data-reveal-now],
+.intro [data-reveal-now] > span > span,
+.intro .hero-photo,
+.intro .hero-photo img,
+.intro .hero-disc,
+.intro .hero-figure { animation-delay: calc(var(--d, 0s) + 2.15s); }
+.intro .draw-line { animation-delay: calc(var(--d, 0.3s) + 2.15s); }
+
+/* Imagem da clínica: abre de dentro para fora conforme entra na tela */
+@supports (animation-timeline: view()) {
+  .scroll-widen {
+    animation: widen linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 45%;
+  }
+  @keyframes widen { from { clip-path: inset(0 7% 0 7% round 2.5rem); } to { clip-path: inset(0 0 0 0 round 2rem); } }
+}
+
+/* ───────────────────────── Movimento reduzido ───────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .scroll-widen, .marquee-track, .hero-photo, .hero-photo img, .hero-disc, .hero-figure { animation: none !important; clip-path: none !important; }
+  .draw-line { stroke-dashoffset: 0 !important; animation: none !important; }
+  .form-card { --tx: 0px !important; --ty: 0px !important; --rx: 0deg !important; --ry: 0deg !important; }
+  .spec-preview { transition: opacity 0.2s !important; }
+  .js [data-reveal], .js [data-reveal-title] > span > span { opacity: 1 !important; transform: none !important; }
+  .js [data-reveal-clip] { clip-path: none !important; }
+  .js [data-reveal-clip] img { scale: 1 !important; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
